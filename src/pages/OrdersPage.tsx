@@ -38,6 +38,7 @@ import {
   reconcileRazorpayPayment,
 } from "../lib/api";
 import { toast } from "sonner";
+import { html } from "../lib/html";
 
 /* ── Status visual config ──────────────────────────────── */
 const STATUS_CFG: Record<string, { bg: string; text: string; dot: string }> = {
@@ -270,19 +271,18 @@ export default function OrdersPage({ orders, onRefresh }: OrdersPageProps) {
     const itemsRows = order.orderItems
       .map((i) => {
         const badges = orderItemVariantBadges(i);
-        return `
+        return html`
       <tr>
         <td style="padding: 8px; border-bottom: 1px solid #eee;">${i.name}${
-          badges.length ? ` <span style="color: #8a4f27; font-weight: bold;">— ${badges.join(" · ")}</span>` : ""
+          badges.length ? html` <span style="color: #8a4f27; font-weight: bold;">— ${badges.join(" · ")}</span>` : ""
         }</td>
         <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: center;">${i.qty}</td>
         <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">₹${i.price}</td>
         <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">₹${i.price * i.qty}</td>
       </tr>`;
-      })
-      .join("");
+      });
 
-    win.document.write(`
+    win.document.write(html`
       <!DOCTYPE html>
       <html>
         <head>
@@ -318,8 +318,8 @@ export default function OrdersPage({ orders, onRefresh }: OrdersPageProps) {
               <p style="margin: 4px 0;"><strong>${order.shippingAddress?.fullName || "Valued Customer"}</strong></p>
               ${
                 order.fulfillmentMethod === "pickup"
-                  ? `<p style="margin: 2px 0;">Phone: ${order.shippingAddress?.phone || "N/A"}</p>`
-                  : `<p style="margin: 2px 0;">${order.shippingAddress?.address || "Address"}</p>
+                  ? html`<p style="margin: 2px 0;">Phone: ${order.shippingAddress?.phone || "N/A"}</p>`
+                  : html`<p style="margin: 2px 0;">${order.shippingAddress?.address || "Address"}</p>
               <p style="margin: 2px 0;">${order.shippingAddress?.city || ""}, ${order.shippingAddress?.state || ""} ${order.shippingAddress?.postalCode || ""}</p>
               <p style="margin: 2px 0;">Phone: ${order.shippingAddress?.phone || "N/A"}</p>`
               }
@@ -327,11 +327,11 @@ export default function OrdersPage({ orders, onRefresh }: OrdersPageProps) {
             <div style="text-align: right;">
               ${
                 order.fulfillmentMethod === "pickup"
-                  ? `<strong style="color: #8a4f27; font-size: 10px; text-transform: uppercase;">Store Pickup</strong>
+                  ? html`<strong style="color: #8a4f27; font-size: 10px; text-transform: uppercase;">Store Pickup</strong>
               <p style="margin: 4px 0;"><strong>Customer collects in person</strong></p>
               <p style="margin: 2px 0;">No courier — do not book Shiprocket</p>
               <p style="margin: 2px 0;">Payment: <strong>${order.paymentMethod}</strong> (${order.isPaid ? "PAID" : "PAY ON PICKUP"})</p>`
-                  : `<strong style="color: #6d5c4c; font-size: 10px; text-transform: uppercase;">Shipment Details:</strong>
+                  : html`<strong style="color: #6d5c4c; font-size: 10px; text-transform: uppercase;">Shipment Details:</strong>
               <p style="margin: 4px 0;">Courier: <strong>${order.shiprocket?.courierName || "Shiprocket Express"}</strong></p>
               <p style="margin: 2px 0; font-family: monospace;">AWB: <strong>${order.shiprocket?.awbCode || "Pending"}</strong></p>
               <p style="margin: 2px 0;">Payment: <strong>${order.paymentMethod}</strong> (${order.isPaid ? "PAID" : "COD"})</p>`
@@ -355,9 +355,9 @@ export default function OrdersPage({ orders, onRefresh }: OrdersPageProps) {
 
           <div class="totals">
             <div><span>Items Subtotal:</span><span>₹${order.itemsPrice?.toFixed(0)}</span></div>
-            ${order.discountAmount ? `<div><span>Discount${order.couponCode ? ` (${order.couponCode})` : ""}:</span><span>−₹${order.discountAmount.toFixed(0)}</span></div>` : ""}
+            ${order.discountAmount ? html`<div><span>Discount${order.couponCode ? ` (${order.couponCode})` : ""}:</span><span>−₹${order.discountAmount.toFixed(0)}</span></div>` : ""}
             <div><span>Shipping:</span><span>₹${order.shippingPrice?.toFixed(0)}</span></div>
-            ${order.codFee ? `<div><span>COD Handling Fee:</span><span>₹${order.codFee.toFixed(0)}</span></div>` : ""}
+            ${order.codFee ? html`<div><span>COD Handling Fee:</span><span>₹${order.codFee.toFixed(0)}</span></div>` : ""}
             <div><span>GST (5%):</span><span>₹${order.taxPrice?.toFixed(0)}</span></div>
             <div class="grand-total"><span>Total Amount:</span><span>₹${order.totalPrice?.toFixed(0)}</span></div>
           </div>
@@ -371,7 +371,7 @@ export default function OrdersPage({ orders, onRefresh }: OrdersPageProps) {
           </script>
         </body>
       </html>
-    `);
+    `.markup);
     win.document.close();
   };
 
